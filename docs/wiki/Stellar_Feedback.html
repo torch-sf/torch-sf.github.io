@@ -109,9 +109,7 @@ winds by updating the mass, velocity and internal energy in an injection region
 around each star driving a wind. The update is performed based on the mechanical
 luminosity of the star</p>
 <div class="math notranslate nohighlight">
-\[
-L_w = \frac{1}{2}\dot{M}\,v_w^2,
-\]</div>
+\[L_w = \frac{1}{2}\dot{M}\,v_w^2,\]</div>
 <p>where the mass loss rate <span class="math notranslate nohighlight">\(\dot{M}\)</span> and wind velocity <span class="math notranslate nohighlight">\(v_w\)</span> are computed and set
 in FLASH using the AMUSE interface. The choice of wind physical parameters
 (i.e. mass loss rate and velocity) is controlled
@@ -156,9 +154,7 @@ forward shock (<span class="math notranslate nohighlight">\(R_2\)</span>) of the
 </div>
 <p>If a negative value is supplied, Torch uses the default</p>
 <div class="math notranslate nohighlight">
-\[
-r_{\rm inj} = 3.5\sqrt{3}\,\Delta,
-\]</div>
+\[r_{\rm inj} = 3.5\sqrt{3}\,\Delta,\]</div>
 <p>where <span class="math notranslate nohighlight">\(\Delta\)</span> is the local cell width. The factor of <span class="math notranslate nohighlight">\(\sqrt{3}\)</span> ensures
 that the kernel extends to the corners of a cube spanning <span class="math notranslate nohighlight">\(7\times7\times7\)</span>
 cells, corresponding to an effective kernel radius of 3.5 cells along each
@@ -173,9 +169,7 @@ center-weighting. The injection region is illustrated in <a class="reference int
 modified as a function of radial distance using the solid angle of a square with
 side length equal to a cell size following <a class="reference external" href="https://vixra.org/abs/2001.0603">Mathar (2022)</a></p>
 <div class="math notranslate nohighlight">
-\[
-\Omega   = 4\cos^{-1}\sqrt{\frac{1+\Delta^2/(2\,r^2)}{1+\Delta^2/(2\,r^2)+(\Delta^2/4\,r^2)^2}}
-\]</div>
+\[\Omega   = 4\cos^{-1}\sqrt{\frac{1+\Delta^2/(2\,r^2)}{1+\Delta^2/(2\,r^2)+(\Delta^2/4\,r^2)^2}}\]</div>
 <p>In this way, the injection is weighted by a radial factor that depends on how much of
 the wind a cell “sees”. Note that this option is turned off when using mass loading.</p>
 <figure class="align-center" id="fig-wind-overlap">
@@ -199,9 +193,7 @@ two update schemes, selected through the <code class="docutils literal notransla
 injected mass is added to the existing gas, and the new velocity is obtained by
 conserving the total momentum of the cell,</p>
 <div class="math notranslate nohighlight">
-\[
-(\rho\mathbf{v})_{\rm new} = (\rho\mathbf{v})_{\rm old} + (\rho\mathbf{v})_{\rm wind}.
-\]</div>
+\[(\rho\mathbf{v})_{\rm new} = (\rho\mathbf{v})_{\rm old} + (\rho\mathbf{v})_{\rm wind}.\]</div>
 <p>Because the injected material mixes with gas that may already have a different
 velocity, this likely results in a loss of kinetic energy during the update.
 The resulting kinetic energy is generally smaller than the injected mechanical
@@ -249,29 +241,21 @@ user-specified target temperature,</p>
 <p>The target temperature is converted to a reference wind velocity assuming a
 fully ionized gas,</p>
 <div class="math notranslate nohighlight">
-\[
-v_{\rm ref} = 10^8 \sqrt{\frac{T_{\rm target}}{1.38\times10^7{\rm \, K}}}
-\ {\rm cm \, s^{-1}},
-\]</div>
+\[v_{\rm ref} = 10^8 \sqrt{\frac{T_{\rm target}}{1.38\times10^7{\rm \, K}}}
+\ {\rm cm \, s^{-1}},\]</div>
 <p>following Equation 36.28 of <a class="reference external" href="https://vixra.org/abs/2001.0603">Draine (2011)</a>. The injected wind velocity is then
 set to <span class="math notranslate nohighlight">\(v_{\rm ref}\)</span>, while the injected mass is adjusted to conserve either
 the injected momentum or kinetic energy, depending on the selected injection
 scheme (<code class="docutils literal notranslate"><span class="pre">cons_quant</span></code>).</p>
 <p>For momentum-conserving injection, the mass loading factor is</p>
 <div class="math notranslate nohighlight">
-\[
-f_{\rm load} = \frac{v_{\rm wind}}{v_{\rm ref}} - 1,
-\]</div>
+\[f_{\rm load} = \frac{v_{\rm wind}}{v_{\rm ref}} - 1,\]</div>
 <p>while for energy-conserving injection it becomes</p>
 <div class="math notranslate nohighlight">
-\[
-f_{\rm load} = \left(\frac{v_{\rm wind}}{v_{\rm ref}}\right)^2 - 1.
-\]</div>
+\[f_{\rm load} = \left(\frac{v_{\rm wind}}{v_{\rm ref}}\right)^2 - 1.\]</div>
 <p>The injected mass is then scaled according to</p>
 <div class="math notranslate nohighlight">
-\[
-M_{\rm inj} = M_{\rm wind}\left(1 + f_{\rm load}\right).
-\]</div>
+\[M_{\rm inj} = M_{\rm wind}\left(1 + f_{\rm load}\right).\]</div>
 <p>Figure <a class="reference internal" href="#fig-mass-load"><span class="std std-numref">Fig. 3</span></a> illustrates the approximate speed up and mass
 added as a function of the target temperature for a few wind velocities. Note
 that most feedback stars have wind velocities between 1000-3000 km/s.</p>
@@ -305,9 +289,7 @@ using</p>
 of the wind termination shock, estimated using the self-similar solution from
 <a class="reference external" href="https://vixra.org/abs/2001.0603">Weaver et al. (1977)</a></p>
 <div class="math notranslate nohighlight">
-\[
-R_1 = 0.9\,\alpha^{3/2}\,v_w^{1/10}\,t_w^{2/5}\,\left(\frac{\dot{M}}{\rho_0}\right)^{3/10},
-\]</div>
+\[R_1 = 0.9\,\alpha^{3/2}\,v_w^{1/10}\,t_w^{2/5}\,\left(\frac{\dot{M}}{\rho_0}\right)^{3/10},\]</div>
 <p>where <span class="math notranslate nohighlight">\(\alpha=0.88\)</span>, <span class="math notranslate nohighlight">\(\rho_0\)</span> is the mean gas density at the location of the star
 when the wind turns on, and <span class="math notranslate nohighlight">\(t_w\)</span> is the time since the wind turned on. When
 using variable radius, another parameter can be used to limit the minimum radius
