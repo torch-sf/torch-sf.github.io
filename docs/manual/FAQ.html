@@ -50,6 +50,10 @@
 <li class="toctree-l1"><a class="reference internal" href="Installation.html">Detailed Installation Guide</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">FAQ</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#general">General</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#is-it-possible-to-create-an-output-before-flash-crashes">Is it possible to create an output before FLASH crashes?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#why-is-my-simulation-stalling-instead-of-exiting-for-example-when-one-of-the-workers-encounters-a-problem">Why is my simulation stalling instead of exiting (for example, when one of the workers encounters a problem)?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#why-is-my-simulation-failing-with-abort-messages-related-to-exceeding-pt-maxperproc">Why is my simulation failing with abort messages related to exceeding pt_maxPerProc?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#can-i-set-dr-shortenlaststepbeforetmax-false-in-flash-par">Can I set dr_shortenLastStepBeforeTMax=.false. in flash.par?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-resolution-should-i-run-at">What resolution should I run at?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#how-can-i-run-a-vanilla-flash-problem-with-torch-installed">How can I run a vanilla FLASH problem with Torch installed?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#why-is-my-compilation-failing-with-an-hdf5-related-error">Why is my compilation failing with an HDF5 related error?</a></li>
@@ -70,7 +74,9 @@
 <p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Torch.html">Torch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Dynamics.html">Stellar dynamics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Feedback.html">Stellar Feedback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Radiation.html">Radiation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
@@ -106,6 +112,43 @@
 <h1>FAQ<a class="headerlink" href="#faq" title="Link to this heading"></a></h1>
 <section id="general">
 <h2>General<a class="headerlink" href="#general" title="Link to this heading"></a></h2>
+<section id="is-it-possible-to-create-an-output-before-flash-crashes">
+<h3>Is it possible to create an output before FLASH crashes?<a class="headerlink" href="#is-it-possible-to-create-an-output-before-flash-crashes" title="Link to this heading"></a></h3>
+<p>It might be possible to use the output functionality in Driver_abortFlash. Pass .true.
+to the optional parameter withOutput, and FLASH will attempt to write an output before
+aborting. Note that this functionality is not available everywhere in FLASH. For example,
+FLASH cannot create an output file before the grid has finished initializing. In addition,
+Driver_abortFlash must be called by every FLASH MPI rank in order to create an output
+file, which is not the case for every call to Driver_abortFlash. If you test this functionality, please
+report back on whether it works so that we can better characterize this behavior.</p>
+</section>
+<section id="why-is-my-simulation-stalling-instead-of-exiting-for-example-when-one-of-the-workers-encounters-a-problem">
+<h3>Why is my simulation stalling instead of exiting (for example, when one of the workers encounters a problem)?<a class="headerlink" href="#why-is-my-simulation-stalling-instead-of-exiting-for-example-when-one-of-the-workers-encounters-a-problem" title="Link to this heading"></a></h3>
+<p>There is a known issue in Torch where the AMUSE communicator gets stuck waiting
+indefinitely when one of the workers crashes. This is documented in PR #207, and the
+current solution is to use the TorchMonitor available in src/torch_monitor.py to force
+the simulation to exit if it stalls. Use the parameter <code class="docutils literal notranslate"><span class="pre">monitor_minutes</span></code> in
+torch_user.py to limit how long your simulation is allowed to stall.</p>
+</section>
+<section id="why-is-my-simulation-failing-with-abort-messages-related-to-exceeding-pt-maxperproc">
+<h3>Why is my simulation failing with abort messages related to exceeding pt_maxPerProc?<a class="headerlink" href="#why-is-my-simulation-failing-with-abort-messages-related-to-exceeding-pt-maxperproc" title="Link to this heading"></a></h3>
+<p>There is legacy code that uses pt_maxPerProc to refer to the total particle and ray
+count in FLASH instead of just the particle count per processor. Your issue is
+likely related to your total particle and ray count exceeding this limit. The
+intention is for pt_maxPerProc to refer only to the particle count per processor, but
+there might still be places that have not been updated. Your simulation can likely
+continue if pt_maxPerProc is increased, but please report the problem as an issue on our
+GitHub repository.</p>
+</section>
+<section id="can-i-set-dr-shortenlaststepbeforetmax-false-in-flash-par">
+<h3>Can I set dr_shortenLastStepBeforeTMax=.false. in flash.par?<a class="headerlink" href="#can-i-set-dr-shortenlaststepbeforetmax-false-in-flash-par" title="Link to this heading"></a></h3>
+<p>The Torch interface enforces dr_shortenLastStepBeforeTMax=.true. because the hydro and
+gravity workers are otherwise highly prone to going out of sync during the last timestep.
+Therefore setting this parameter to .false. in flash.par will not have an effect on the
+value used during runtime. Instead, the AMUSE interface.py must be edited locally to allow
+dr_shortenLastStepBeforeTMax=.false., but this can cause issues during the last timestep
+and is therefore not recommended.</p>
+</section>
 <section id="what-resolution-should-i-run-at">
 <h3>What resolution should I run at?<a class="headerlink" href="#what-resolution-should-i-run-at" title="Link to this heading"></a></h3>
 <p>Torch is considered well-behaved at ~0.3 pc resolution. This is the maximum recommended cell size for production simulations. Runs at lower resolution than this produce <strong>unphysical results</strong>. Note that convergence testing is underway, and more information will be provided here once those tests are complete.</p>

@@ -16,9 +16,13 @@
       <script src="../_static/documentation_options.js?v=5929fcd5"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
-    <link rel="search" title="Search" href="../search.html" /> 
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="VorAMR User Guide" href="VorAMR.html" />
+    <link rel="prev" title="Stellar Feedback" href="Stellar_Feedback.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -47,9 +51,22 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/FAQ.html">FAQ</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
-<ul>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="Torch.html">Torch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Stellar_Dynamics.html">Stellar dynamics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Stellar_Feedback.html">Stellar Feedback</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Radiation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#vettam">VETTAM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#running-vettam">Running VETTAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-is-radiation-treated-in-each-band">How is radiation treated in each band?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#fervent">Fervent</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id1">How is radiation treated in each band?</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
@@ -83,12 +100,137 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="radiation">
 <h1>Radiation<a class="headerlink" href="#radiation" title="Link to this heading"></a></h1>
+<p>Torch includes a treatment of radiation from individual massive stars. There are two radiation
+solvers, a ray-tracing scheme <a class="reference external" href="https://scixplorer.org/abs/2015MNRAS.454..380B/abstract">Fervent</a> and Variable Eddington Tensor closure scheme
+<a class="reference external" href="https://scixplorer.org/abs/2022MNRAS.512..401M/abstract">VETTAM</a> (default). Both use two radiation bands (far-ultraviolet and ionizing
+radiation). How the number of photons and their average energy are calculated for each
+band is described <a class="reference internal" href="Stellar_Feedback.html#stellar-feedback-stellar-atmospheres"><span class="std std-ref">here</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Although VETTAM is now the default radiation solver as of <code class="docutils literal notranslate"><span class="pre">torch-v2.3</span></code>, it has not yet been used
+in published work. Please note that all Torch papers published until the end of 2026 used the
+radiation solver <a class="reference external" href="https://scixplorer.org/abs/2015MNRAS.454..380B/abstract">Fervent</a>. Both methods are supported, and VETTAM is suggested as
+default because it can significantly speed up simulations with a large number of massive stars.</p>
+</div>
+<section id="vettam">
+<h2>VETTAM<a class="headerlink" href="#vettam" title="Link to this heading"></a></h2>
+<p>VETTAM uses a variable Eddington tensor method to calculate the radiation field at each location
+on the FLASH grid with a 2nd-moment closure. It is generally faster than more accurate
+ray-tracing methods (e.g., Fervent) while being more accurate than methods relying on the
+1st-moment closure. The performance of VETTAM is significantly less sensitive to number of
+sources compared to ray-tracing methods; however, its performance depends on the number of
+gas cells.</p>
+<section id="running-vettam">
+<h3>Running VETTAM<a class="headerlink" href="#running-vettam" title="Link to this heading"></a></h3>
+<p>The default parameters for VETTAM can be found in <code class="docutils literal notranslate"><span class="pre">flash.par.turbsph_standard</span></code>.
+The files <code class="docutils literal notranslate"><span class="pre">opacity.inp</span></code>, <code class="docutils literal notranslate"><span class="pre">kP_h2001.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">kR_h2001.dat</span></code> needs to be linked
+to your run directory for VETTAM to work (this is handled automatically is using the provided
+run.sh). Below is a table of the relevant vettam parameters that are useful to know and modify
+to suite different simulations, including notes about their uses.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rt_rtol</span></code></p></td>
+<td><p>Tolerance of implicit radiation update solve. The maximum value to set this if petsc isn’t converging is 1e-2.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rt_maxits</span></code></p></td>
+<td><p>Maximum iterations before attempting subcycling. This can also be raised to help with convergence, but less helpful than raising the tolerance.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rt_healpix_nSide</span></code></p></td>
+<td><p>This sets the number of healpix tessellations for raytracing from each cell. Must be multiple of 2. 2 is recommended; higher values are more accurate but much slower and memory intensive.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rt_nrOfAngleGroups</span></code></p></td>
+<td><p>This controls how many angle groups are used for the raytracing step. If you have many blocks and VETTAM runs out of memory, this splits the raytrace steps into multiple, dividing the raytracing step over the specified number of angle groups. raytrace*.log file will inform the memory consumption of raytracing per cpu and will help in setting this parameter correctly.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sigma_star</span></code></p></td>
+<td><p>This is the Gaussian source size in units of dx for radiation injection from each star. Keeping this at 0.1 ensures that VETTAM still treats the stars as point sources of radiation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">noSink_VETTAM</span></code></p></td>
+<td><p>This flag sets whether to use VETTAM if there are no sinks. This should be kept as true, because you can have stars with no sinks.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">noStar_VETTAM</span></code></p></td>
+<td><p>This flag sets whether to use VETTAM if there are no stars. This can be set to false, since we can skip the expensive raytracing step if there are no sources on the grid.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rt_etens</span></code></p></td>
+<td><p>This sets the closure method for VETTAM. For production runs, this should always be “vet”.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rt_linearsolver</span></code></p></td>
+<td><p>This sets the linear solver for the PETSC solve step. This can be changed if there are convergence issues, but I’ve found this rarely helps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">preconditioner</span></code></p></td>
+<td><p>This sets the preconditioner for the PETSC solve step. This can be changed if there are convergence issues, but I’ve found this rarely helps.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rt_freqbands</span> <span class="pre">=</span> <span class="pre">2</span></code><br><code class="docutils literal notranslate"><span class="pre">rt_band1</span> <span class="pre">=</span> <span class="pre">&quot;EUV&quot;</span></code><br><code class="docutils literal notranslate"><span class="pre">rt_band2</span> <span class="pre">=</span> <span class="pre">&quot;FUV&quot;</span></code></p></td>
+<td><p>This sets the number and type of frequency bands to solve.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dust_euvopac_value</span></code></p></td>
+<td><p>This sets the opacity of dust to EUV photons.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dust_fuvopac_value</span></code></p></td>
+<td><p>This sets the opacity of dust to FUV photons.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dusttoGasRatio</span></code></p></td>
+<td><p>This sets the dust to gas ratio is units of the solar value.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ion_sigmaH</span></code></p></td>
+<td><p>This sets the cross section of H atoms to EUV Photons.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xl_rad_bc</span></code><br><code class="docutils literal notranslate"><span class="pre">xr_rad_bc</span></code><br><code class="docutils literal notranslate"><span class="pre">yl_rad_bc</span></code><br><code class="docutils literal notranslate"><span class="pre">yr_rad_bc</span></code><br><code class="docutils literal notranslate"><span class="pre">zl_rad_bc</span></code><br><code class="docutils literal notranslate"><span class="pre">zr_rad_bc</span></code></p></td>
+<td><p>This sets the radiation boundary conditions. The default value of 6 is Marshak boundary conditions. This must stay at 6 to prevent convergence issues in the FUV band.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-is-radiation-treated-in-each-band">
+<h3>How is radiation treated in each band?<a class="headerlink" href="#how-is-radiation-treated-in-each-band" title="Link to this heading"></a></h3>
+<p>VETTAM’s FUV and Lyman-continuum bands handles radiation in the 5.6<span class="math notranslate nohighlight">\(--\)</span>13.6 eV
+and &gt; 13.6 eV ranges. VETTAM uses one cross-section per band and per physical process.
+In practice, it means that VETTAM uses a fixed dust opacity for each band, and a fixed
+cross-section for ionization in the Lyman continuum band. Each source emits its radiation
+in each band at one specific photon energy. The source to photon properties mapping is described
+in the <a class="reference internal" href="Stellar_Feedback.html#stellar-feedback-stellar-atmospheres"><span class="std std-ref">stellar feedback</span></a> section of the documentation.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default cross-sections for dust and neutral hydrogen that are provided in
+<code class="docutils literal notranslate"><span class="pre">flash.par.turbsph_standard</span></code> are derived from the spectrum of a fully sampled stellar
+population in Starburst99. They should be updated if running with a different
+initial mass function or an otherwise different stellar population.</p>
+</div>
+</section>
+</section>
+<section id="fervent">
+<h2>Fervent<a class="headerlink" href="#fervent" title="Link to this heading"></a></h2>
+<p>Fervent is a ray-tracing algorithm which casts rays from each source at each timestep.
+Its performance scales with the number of sources and can become prohibitively slow for
+simulations with many stars. The default parameters for Fervent can be found in <code class="docutils literal notranslate"><span class="pre">flash.par.fervent</span></code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The walltime per timestep increases very strongly with the number of sources, and can vary
+a lot timestep-to-timestep. Simulations with a large number of sources have sometimes spent
+several hours in a radiation step. For new Torch runs, we recommend using VETTAM, unless the
+run has large numbers of cells (due to e.g., a high maximum refinement level)
+but a low number of radiation sources.</p>
+</div>
+<section id="id1">
+<h3>How is radiation treated in each band?<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<p>Fervent uses one dust cross-section for both bands used in Torch. For ionization, it uses
+an energy dependent cross-section. The source to photon properties mapping is described
+in the <a class="reference internal" href="Stellar_Feedback.html#stellar-feedback-stellar-atmospheres"><span class="std std-ref">stellar feedback</span></a> section of the documentation.</p>
+</section>
+</section>
 </section>
 
 
            </div>
           </div>
-          <footer>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Stellar_Feedback.html" class="btn btn-neutral float-left" title="Stellar Feedback" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="VorAMR.html" class="btn btn-neutral float-right" title="VorAMR User Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
 
   <hr/>
 

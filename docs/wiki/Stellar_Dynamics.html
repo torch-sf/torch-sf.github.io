@@ -1,0 +1,224 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellar dynamics &mdash; Torch-SF  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Stellar Feedback" href="Stellar_Feedback.html" />
+    <link rel="prev" title="Torch" href="Torch.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Torch-SF
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../manual/Quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/Installation.html">Detailed Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FAQ.html">FAQ</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="Torch.html">Torch</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Stellar dynamics</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#petar-usage-in-torch">PeTar usage in Torch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#default-petar-parameters">Default PeTar parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#torch-timesteps">Torch timesteps</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Stellar_Feedback.html">Stellar Feedback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Radiation.html">Radiation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../developer/Developer_Guide.html">Developer Guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Torch-SF</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Stellar dynamics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/wiki/Stellar_Dynamics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="stellar-dynamics">
+<h1>Stellar dynamics<a class="headerlink" href="#stellar-dynamics" title="Link to this heading"></a></h1>
+<p>Torch includes a treatment of collisional stellar dynamics. The default stellar dynamics code
+used in Torch is <a class="reference external" href="https://scixplorer.org/abs/2020MNRAS.497..536W/abstract">PeTar</a>. PeTar is a hydrid code which relies on three different codes to
+handle stellar dynamics at different seprations. To resolve binaries and higher-order multiples,
+it uses the slow-down algorithmic regularization code <a class="reference external" href="https://scixplorer.org/abs/2020ascl.soft02001W/abstract">SDAR</a>. Short-range interactions are
+calculated with a Hermite integrator, also implemented within SDAR. Long-range interactions are
+calculated with a Barnes-Hut tree implemented via <a class="reference external" href="https://scixplorer.org/abs/2016PASJ...68...54I/abstract">FDPS</a>. The star-to-star distance at which
+PeTar switches between algorithms is set based on the <code class="docutils literal notranslate"><span class="pre">r_out</span></code> parameter, which is itself set by
+the user. To accurately integrate the stars’ orbits, the PeTar timestep <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> must be set
+in conjunction with <code class="docutils literal notranslate"><span class="pre">r_out</span></code>. The sections below describe the default set of PeTar parameters in
+Torch, followed by more details on the different stellar dynamics regimes within the code.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>PeTar also switches between algorithms based on two other parameters, <code class="docutils literal notranslate"><span class="pre">r_bin</span></code> and <code class="docutils literal notranslate"><span class="pre">r_in</span></code>. Those
+parameters are however calculated directly from <code class="docutils literal notranslate"><span class="pre">r_out</span></code>.</p>
+</div>
+<section id="petar-usage-in-torch">
+<h2>PeTar usage in Torch<a class="headerlink" href="#petar-usage-in-torch" title="Link to this heading"></a></h2>
+<section id="default-petar-parameters">
+<h3>Default PeTar parameters<a class="headerlink" href="#default-petar-parameters" title="Link to this heading"></a></h3>
+<p>By default, the changeover radius <code class="docutils literal notranslate"><span class="pre">r_out</span></code> is set to</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">p</span><span class="p">[</span><span class="s1">'r_out'</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.001</span> <span class="o">|</span> <span class="n">units</span><span class="o">.</span><span class="n">pc</span>
+</pre></div>
+</div>
+<p>in Torch. This value can be scaled up or down by the user in <code class="docutils literal notranslate"><span class="pre">torch_user.py</span></code>. The corresponding
+timestep <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> is set automatically in <code class="docutils literal notranslate"><span class="pre">torch_mainloop.py</span></code> via the <code class="docutils literal notranslate"><span class="pre">set_petar_parameters</span></code>
+function. It’s default value is 1 year, and it is scaled up or down with <code class="docutils literal notranslate"><span class="pre">r_out</span></code> based on</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dt</span> <span class="o">=</span> <span class="p">(</span><span class="n">r_out</span><span class="o">**</span><span class="mi">3</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1e-3</span> <span class="o">|</span> <span class="n">units</span><span class="o">.</span><span class="n">pc</span><span class="p">)</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="mf">1.</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">|</span> <span class="n">units</span><span class="o">.</span><span class="n">yr</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The exponent on <code class="docutils literal notranslate"><span class="pre">r_out</span></code> comes from the freefall-based switching criterion presented in
+<a class="reference external" href="https://scixplorer.org/abs/2026ApJ...998..233W/abstract">Wang et al. 2026</a>. <code class="docutils literal notranslate"><span class="pre">set_petar_parameters</span></code> also sets the radius for slow-down algorithmic
+regularization, <code class="docutils literal notranslate"><span class="pre">r_bin</span></code>, from</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">r_bin</span> <span class="o">=</span> <span class="n">r_out</span> <span class="o">/</span> <span class="mf">12.5</span>
+</pre></div>
+</div>
+<p>The factor of 12.5 between <code class="docutils literal notranslate"><span class="pre">r_bin</span></code> and <code class="docutils literal notranslate"><span class="pre">r_out</span></code> is the default PeTar ratio.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In most situations, lowering the value of <code class="docutils literal notranslate"><span class="pre">r_out</span></code> (and therefore using a shorter PeTar timestep)
+will result in better performance for PeTar. If the gravity update takes longer than the hydro
+in your runs, you may considerer lowering <code class="docutils literal notranslate"><span class="pre">r_out</span></code> mid-run to improve performance. Although <code class="docutils literal notranslate"><span class="pre">r_out</span></code>
+should not be changed frequently, changing it once or a twice when gravity becomes prohibitively
+expensive is appropriate – this is a numerical choice that should not affect the accuracy of the
+results if both <code class="docutils literal notranslate"><span class="pre">r_out</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> are changed together, as is the default in Torch.</p>
+</div>
+<p>The default values of <code class="docutils literal notranslate"><span class="pre">r_out</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> are shown in Figure <a class="reference internal" href="#fig-petar-params"><span class="std std-numref">Fig. 1</span></a>, along
+with the relation between <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> and <code class="docutils literal notranslate"><span class="pre">r_out</span></code> for different switching criteria. The black lines
+denote the parameters caculated from the freefall-based switching criterion, for which it is
+recommended to use <span class="math notranslate nohighlight">\(n_s \geq 64\)</span>. The grey lines are calculated from the velocity dispersion-based
+switching criterion, which is the one used in PeTar when the parameters are not set manually.
+<a class="reference external" href="https://scixplorer.org/abs/2026ApJ...998..233W/abstract">Wang et al. 2026</a> demonstrate that choosing parameters from the freefall-based switching
+criterion is more accurate for systems with substructure or high binary fractions.</p>
+<figure class="align-center" id="fig-petar-params">
+<a class="reference internal image-reference" href="../_images/petar_dtsoft_rout.png"><img alt="../_images/petar_dtsoft_rout.png" src="../_images/petar_dtsoft_rout.png" style="width: 50%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Recommended <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> as a function of <code class="docutils literal notranslate"><span class="pre">r_out</span></code> for different switching criteria. The Torch default
+is shown as the magenta star. Changing <code class="docutils literal notranslate"><span class="pre">r_out</span></code> will change <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> by moving it along a line
+parallel to the black lines shown in the plot.</span><a class="headerlink" href="#fig-petar-params" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="torch-timesteps">
+<h3>Torch timesteps<a class="headerlink" href="#torch-timesteps" title="Link to this heading"></a></h3>
+<p>The global Torch timestep is set by a combination of the PeTar and FLASH timesteps. The PeTar
+timestep must be a positive power of 2 of <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code>. As the default <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code>
+is 1 year, this means that the PeTar timestep can be <span class="math notranslate nohighlight">\(2^n\)</span> years, where <span class="math notranslate nohighlight">\(n \geq 0\)</span>. The Torch
+timestep is therefore set to the maximum PeTar timestep allowed for the FLASH timestep. For
+example, for a FLASH timestep of 21.5 years, for the default <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code>, the corresponding PeTar
+timestep would be 16 years; the global Torch timestep would then also be set to 16 years.
+Torch timesteps for the default <code class="docutils literal notranslate"><span class="pre">dt_soft</span></code> are shown in Figure <a class="reference internal" href="#fig-petar-dt"><span class="std std-numref">Fig. 2</span></a>.</p>
+<figure class="align-center" id="fig-petar-dt">
+<a class="reference internal image-reference" href="../_images/petar_dttorch_dtflash.png"><img alt="../_images/petar_dttorch_dtflash.png" src="../_images/petar_dttorch_dtflash.png" style="width: 50%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Global Torch simulation timestep as a function of FLASH timestep, for the ph4 and PeTar N-body
+solvers.</span><a class="headerlink" href="#fig-petar-dt" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<!---
+## PeTar algorithms
+
+### Slow-down algorithmic regularization
+
+### Hermite integrator
+
+### Changeover region
+
+### P^3T method
+-->
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Torch.html" class="btn btn-neutral float-left" title="Torch" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Stellar_Feedback.html" class="btn btn-neutral float-right" title="Stellar Feedback" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Eric Andersson.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

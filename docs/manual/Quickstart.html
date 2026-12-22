@@ -63,7 +63,9 @@
 <p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Torch.html">Torch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Dynamics.html">Stellar dynamics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Feedback.html">Stellar Feedback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Radiation.html">Radiation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
@@ -343,10 +345,25 @@ TORCH_DIR=/path/to/torch
 . /path/to/torch_project/torch-venv/bin/activate export PYTHONPATH=$PYTHONPATH:$TORCH_DIR/src
 </pre></div>
 </div>
-<p>With Torch installed into FLASH, we can now go to the FLASH directory and
-configure it:</p>
+<p>With Torch installed into FLASH, we can work on configuring FLASH.
+First, you should decide which radiation solver you will use. The default radiation solver
+in Torch is VETTAM, although Torch also works with FERVENT. VETTAM relies on a
+specific version of the code <code class="docutils literal notranslate"><span class="pre">petsc</span></code> (3.19.X) to solve differential equations. If you
+want to use VETTAM, make sure that you have <code class="docutils literal notranslate"><span class="pre">petsc</span></code> installed and add</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>export PETSC_DIR=/path/to/petsc-3.19.X
+export PETSC_ARCH=arch-linux-c-debug
+export LD_LIBRARY_PATH=$PETSC_ARCH/lib:$LD_LIBRARY_PATH
+</pre></div>
+</div>
+<p>to your <code class="docutils literal notranslate"><span class="pre">torch.env</span></code>. Remember to update <code class="docutils literal notranslate"><span class="pre">PETSC_DIR</span></code> to point to the location where
+<code class="docutils literal notranslate"><span class="pre">petsc</span></code> is installed. Installing <code class="docutils literal notranslate"><span class="pre">petsc</span></code> can be complicated so we have a
+guide for that <a class="reference internal" href="Installation.html"><span class="std std-doc">here</span></a>. If you want to use our other radiation
+solver FERVENT, you don’t need to install <code class="docutils literal notranslate"><span class="pre">petsc</span></code> but remember to replace
+<code class="docutils literal notranslate"><span class="pre">+vettam</span></code> with <code class="docutils literal notranslate"><span class="pre">+rayPE</span></code> in the setup step, which is described next.</p>
+<p>Now we can setup the FLASH source code. Go to the FLASH directory and use the <code class="docutils literal notranslate"><span class="pre">setup</span></code>
+command, like so:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $FLASH_DIR
-./setup Cube -auto -3d +amuseUSM +amuseMG +rayPE +HandCnew +amuseSinksAndStars +amuseWind +enerinj +supportPPMupwind +pm4dev -maxblocks=100 +cube16 --site=torch_auto
+./setup Cube -auto -3d +amuseUSM +amuseMG +vettam +HandCnew +amuseSinksAndStars +amuseWind +enerinj +supportPPMupwind +pm4dev -maxblocks=100 +cube16 --site=torch_auto
 </pre></div>
 </div>
 <p>The final piece of the puzzle are Torch’s AMUSE FLASH bindings. These make it
@@ -357,14 +374,18 @@ you can compile and install FLASH and the bindings like this:</p>
 make -C src/amuse/torch_amuse_flash develop-torch-amuse-flash
 </pre></div>
 </div>
+<p>If you are recompiling after a failed attempt, make sure to clean the directory first:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="o">-</span><span class="n">C</span> <span class="n">src</span><span class="o">/</span><span class="n">amuse</span><span class="o">/</span><span class="n">torch_amuse_flash</span> <span class="n">distclean</span>
+</pre></div>
+</div>
 <p>With that, your environment should contain a working Torch installation. Time to
 give it a try!</p>
 </section>
 <section id="running-the-turbsph-test">
 <h2>Running the turbsph test<a class="headerlink" href="#running-the-turbsph-test" title="Link to this heading"></a></h2>
-<p>You are now ready to run a Torch simulation! We will simulate a
-<span class="math notranslate nohighlight">\(3 \times 10^3\,{\rm M}_{\odot}\)</span>, <span class="math notranslate nohighlight">\(5\,{\rm pc}\)</span> radius gas sphere in
-<span class="math notranslate nohighlight">\(\pm 7\,{\rm pc}\)</span> cubic domain with outflow boundary conditions. In about a
+<p>You are now ready to run a Torch simulation! We have an example in <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> that will
+simulate a <span class="math notranslate nohighlight">\(10^4\,{\rm M}_{\odot}\)</span>, <span class="math notranslate nohighlight">\(7\,{\rm pc}\)</span> radius gas sphere in a
+<span class="math notranslate nohighlight">\(\pm 10\,{\rm pc}\)</span> cubic domain with outflow boundary conditions. In about a
 free-fall time (<span class="math notranslate nohighlight">\(\approx 2\,{\rm Myr}\)</span>), the cloud will collapse under its own
 gravity, create a sink particle, and begin forming stars.</p>
 <p>Create a simulation directory and use to the <code class="docutils literal notranslate"><span class="pre">setup_simulation.sh</span></code> script to

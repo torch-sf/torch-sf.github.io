@@ -52,12 +52,15 @@
 <p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Torch.html">Torch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Dynamics.html">Stellar dynamics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/Stellar_Feedback.html">Stellar Feedback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wiki/Radiation.html">Radiation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wiki/VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Developer Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#flash-source-version-control">FLASH source version control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#massive-star-cluster-simulations">Massive Star Cluster Simulations</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#mass-agglomeration">Mass Agglomeration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#feedback-mass">Feedback Mass</a></li>
@@ -98,6 +101,46 @@
   <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
 <h1>Developer Guide<a class="headerlink" href="#developer-guide" title="Link to this heading"></a></h1>
 <p>The Torch code is currently available on <a class="reference external" href="https://github.com/torch-sf/torch">GitHub</a>.</p>
+<section id="flash-source-version-control">
+<h2>FLASH source version control<a class="headerlink" href="#flash-source-version-control" title="Link to this heading"></a></h2>
+<p>Sometimes changes to the Torch version of the FLASH source will delete or move files
+around. These types of changes do not always get caught by the relinking that we do
+in install.sh and users are recommended to occasionally do a fresh install of their
+FLASH source. Examples that are known to cause problems include deleting files or moving
+a file from, e.g., src/flash/source/Simulation/SimulationMain/Cube to another location.
+Because install.sh will not remove any files, the original files will remain in a
+user’s local version of the FLASH source. In the case of files in sub-directories of
+src/flash/source/Simulation/, these files take priority over files in other locations
+so it is likely that a user accidentally uses outdated versions.</p>
+<p>To solve issues related to this, it is possible to quickly re-extract the FLASH source
+from the original tar file (resulting in a clean FLASH directory) with</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">./</span><span class="n">install</span><span class="o">.</span><span class="n">sh</span> <span class="o">--</span><span class="n">extract</span><span class="o">-</span><span class="n">flash</span>
+</pre></div>
+</div>
+<p>By default, this will create a backup of the
+current <code class="docutils literal notranslate"><span class="pre">$FLASH_DIR</span></code> and untar FLASH from <code class="docutils literal notranslate"><span class="pre">$FLASH_DIR/../FLASH4.6.2.tar.gz</span></code> (or whatever
+version of FLASH we are currently using). Note that there is an option to specify which
+tar file to use with</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">./</span><span class="n">install</span><span class="o">.</span><span class="n">sh</span> <span class="o">--</span><span class="n">extract</span><span class="o">-</span><span class="n">flash</span> <span class="o">--</span><span class="n">flash</span><span class="o">-</span><span class="n">tar</span> <span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">FLASH4</span><span class="mf">.6.2</span><span class="o">.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
+</pre></div>
+</div>
+<p>In order for developers to inform users when they should re-extract their FLASH source,
+<code class="docutils literal notranslate"><span class="pre">install.sh</span></code> will track what version of the FLASH source is currently installed in the Flash directory,
+and what version the current Torch branch is expecting to use.
+This is done via the parameters</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">FLASH_VERSION</span><span class="o">=</span><span class="s2">"4.6.2"</span>
+<span class="n">FLASH_TORCH_VERSION</span><span class="o">=</span><span class="s2">"year-month-unique-version-description"</span>
+</pre></div>
+</div>
+<p>When <code class="docutils literal notranslate"><span class="pre">install.sh</span></code> runs and sets up Torch, it will save the <code class="docutils literal notranslate"><span class="pre">FLASH_TORCH_VERSION</span></code> parameter
+to a file saved inside FLASH_DIR. Then, every time <code class="docutils literal notranslate"><span class="pre">install.sh</span></code> runs it will compare the value of this
+parameter in the FLASH_DIR to the version set inside <code class="docutils literal notranslate"><span class="pre">install.sh</span></code>. If they don’t match, the user
+will be asked to do a clean FLASH install. If a developer makes an update that requires a
+re-extraction, the <code class="docutils literal notranslate"><span class="pre">FLASH_TORCH_VERSION</span></code> parameter in <code class="docutils literal notranslate"><span class="pre">install.sh</span></code>
+should be updated to describe this change. This ensures that users adopting this update will be advised to re-extract
+their FLASH source. Please use a unique, descriptive identifier for this parameter.
+It will be displayed as the reason why the user should update their FLASH source.</p>
+</section>
 <section id="massive-star-cluster-simulations">
 <h2>Massive Star Cluster Simulations<a class="headerlink" href="#massive-star-cluster-simulations" title="Link to this heading"></a></h2>
 <p>Clouds with initial mass <span class="math notranslate nohighlight">\(\geq 10^6~\rm M_\odot\)</span> are considered to be massive, and simulating the clusters that form from them requires special considerations. Here we provide a brief guide on how to simulate massive cluster formation in <code class="docutils literal notranslate"><span class="pre">Torch</span></code>.</p>

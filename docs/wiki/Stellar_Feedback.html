@@ -21,8 +21,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="VorAMR User Guide" href="VorAMR.html" />
-    <link rel="prev" title="Torch" href="Torch.html" /> 
+    <link rel="next" title="Radiation" href="Radiation.html" />
+    <link rel="prev" title="Stellar dynamics" href="Stellar_Dynamics.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -53,7 +53,13 @@
 <p class="caption" role="heading"><span class="caption-text">Wiki</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="Torch.html">Torch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Stellar_Dynamics.html">Stellar dynamics</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Stellar Feedback</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#stellar-feedback-stellar-atmospheres">Stellar atmospheres</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#fuv-band">FUV band</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ionizing-band">Ionizing band</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#stellar-winds">Stellar winds</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#injection-region">Injection region</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#injection-strategy">Injection strategy</a><ul>
@@ -69,6 +75,7 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="Radiation.html">Radiation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="VorAMR.html"><code class="docutils literal notranslate"><span class="pre">VorAMR</span></code> User Guide</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
@@ -102,6 +109,32 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="stellar-feedback">
 <h1>Stellar Feedback<a class="headerlink" href="#stellar-feedback" title="Link to this heading"></a></h1>
+<section id="stellar-feedback-stellar-atmospheres">
+<span id="stellar-atmospheres"></span><h2>Stellar atmospheres<a class="headerlink" href="#stellar-feedback-stellar-atmospheres" title="Link to this heading"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The Stellar atmospheres section is still under construction.</p>
+</div>
+<p>Torch uses two radiation bands: (1) a far-ultraviolet band with photon energies
+between 5.6 and 13.6 eV and (2) an ionizing band with photon energies above 13.6 eV.
+For each band, the stellar evolution routine in <code class="docutils literal notranslate"><span class="pre">torch_se.py</span></code> calculates a photon
+count and an average photon energy for each feedback star.</p>
+<section id="fuv-band">
+<h3>FUV band<a class="headerlink" href="#fuv-band" title="Link to this heading"></a></h3>
+<p>The photon count and average photon energy in the FUV are calculated assuming
+blackbody radiation from the stars. The surface temperatures and radii, used to
+calculate the flux, are obtained from the <code class="docutils literal notranslate"><span class="pre">SeBa</span></code> stellar evolution calculations.</p>
+</section>
+<section id="ionizing-band">
+<h3>Ionizing band<a class="headerlink" href="#ionizing-band" title="Link to this heading"></a></h3>
+<p>The ionizing photon count and average ionizing photon energy are taken from the
+TLUSTY grid for O-stars (<a class="reference external" href="https://scixplorer.org/abs/2003ApJS..146..417L/abstract">Lanz &amp; Hubeny 2003</a>), for stars that fall within the
+temperature and surface gravity limits on the grid. For stars beyond those limits,
+the ionizing photon count and average ionizing photon energy are calculated assuming
+blackbody radiation from the stars. The surface temperatures and radii, used to
+calculate the fluxes, are obtained from the <code class="docutils literal notranslate"><span class="pre">SeBa</span></code> stellar evolution calculations.</p>
+</section>
+</section>
 <section id="stellar-winds">
 <h2>Stellar winds<a class="headerlink" href="#stellar-winds" title="Link to this heading"></a></h2>
 <p>As described in detail in <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2020ApJ...904..192W/abstract">Wall et al. (2020)</a>, Torch incorporates stellar
@@ -133,13 +166,13 @@ the mass loss rates are set by the <code class="docutils literal notranslate"><s
 on <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2000A%26A...362..295V/abstract">Vink et al. 2000</a> with a pre-factor of 1/3 to match modern mass loss
 rates estimates. An option to use the mass loss rates from <code class="docutils literal notranslate"><span class="pre">SeBa</span></code> with the velocities
 from Kudritzki &amp; Puls is currently available in the <code class="docutils literal notranslate"><span class="pre">develop</span></code> branch as <code class="docutils literal notranslate"><span class="pre">'seba_puls'</span></code>.</p>
-<p>Different options for the wind injection are shown in Figure <a class="reference internal" href="#fig-wind-bubbles"><span class="std std-numref">Fig. 1</span></a>
+<p>Different options for the wind injection are shown in Figure <a class="reference internal" href="#fig-wind-bubbles"><span class="std std-numref">Fig. 3</span></a>
 and described in further detail in this section.</p>
 <figure class="align-center" id="fig-wind-bubbles">
 <a class="reference internal image-reference" href="../_images/wind_bubbles.png"><img alt="../_images/wind_bubbles.png" src="../_images/wind_bubbles.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 1 </span><span class="caption-text">Wind driven bubbles for different paramter choices. Parameters that deviate from
+<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Wind driven bubbles for different paramter choices. Parameters that deviate from
 the Fiducial case are labeled in each panel. Red lines indicate the radius of
 the termination shock (<span class="math notranslate nohighlight">\(R_1\)</span>), the contact discontinuity (<span class="math notranslate nohighlight">\(R_C\)</span>), and the
 forward shock (<span class="math notranslate nohighlight">\(R_2\)</span>) of the bubble.</span><a class="headerlink" href="#fig-wind-bubbles" title="Link to this image"></a></p>
@@ -164,7 +197,7 @@ Cartesian direction. Note that the injection radius must be at least
 region, Torch computes the fractional overlap between each cell and the
 spherical injection kernel. The fractional overlap is calculated using the
 algorithm from ZEUS-MP (<a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2006ApJS..165..188H/abstract">Hayes et al., 2006</a>), modified with a tapered
-center-weighting. The injection region is illustrated in <a class="reference internal" href="#fig-wind-overlap"><span class="std std-numref">Fig. 2</span></a>.</p>
+center-weighting. The injection region is illustrated in <a class="reference internal" href="#fig-wind-overlap"><span class="std std-numref">Fig. 4</span></a>.</p>
 <p>In addition to weighting the injection by the overlap kernel, the injection is
 modified as a function of radial distance using the solid angle of a square with
 side length equal to a cell size following <a class="reference external" href="https://vixra.org/abs/2001.0603">Mathar (2022)</a></p>
@@ -176,7 +209,7 @@ the wind a cell “sees”. Note that this option is turned off when using mass 
 <a class="reference internal image-reference" href="../_images/wind_injection.png"><img alt="../_images/wind_injection.png" src="../_images/wind_injection.png" style="width: 60%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Fractional overlap of the default wind injection kernel with the computational grid.</span><a class="headerlink" href="#fig-wind-overlap" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 4 </span><span class="caption-text">Fractional overlap of the default wind injection kernel with the computational grid.</span><a class="headerlink" href="#fig-wind-overlap" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -256,14 +289,14 @@ scheme (<code class="docutils literal notranslate"><span class="pre">cons_quant<
 <p>The injected mass is then scaled according to</p>
 <div class="math notranslate nohighlight">
 \[M_{\rm inj} = M_{\rm wind}\left(1 + f_{\rm load}\right).\]</div>
-<p>Figure <a class="reference internal" href="#fig-mass-load"><span class="std std-numref">Fig. 3</span></a> illustrates the approximate speed up and mass
+<p>Figure <a class="reference internal" href="#fig-mass-load"><span class="std std-numref">Fig. 5</span></a> illustrates the approximate speed up and mass
 added as a function of the target temperature for a few wind velocities. Note
 that most feedback stars have wind velocities between 1000-3000 km/s.</p>
 <figure class="align-center" id="fig-mass-load">
 <a class="reference internal image-reference" href="../_images/mass_loading.png"><img alt="../_images/mass_loading.png" src="../_images/mass_loading.png" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 3 </span><span class="caption-text">Approximate gain and mass loading factor as a function of target temperatures
+<p><span class="caption-number">Fig. 5 </span><span class="caption-text">Approximate gain and mass loading factor as a function of target temperatures
 for a few different wind velocities.</span><a class="headerlink" href="#fig-mass-load" title="Link to this image"></a></p>
 </figcaption>
 </figure>
@@ -334,14 +367,14 @@ zero in that cell, so the local energy compensation is no longer exact.</p>
 </section>
 <section id="resolution-test">
 <h3>Resolution test<a class="headerlink" href="#resolution-test" title="Link to this heading"></a></h3>
-<p>Figure <a class="reference internal" href="#fig-wind-convergence"><span class="std std-numref">Fig. 4</span></a> demonstrates the wind injection mechanism at
+<p>Figure <a class="reference internal" href="#fig-wind-convergence"><span class="std std-numref">Fig. 6</span></a> demonstrates the wind injection mechanism at
 four different resolutions, corresponding to minimum cell sizes ranging from 0.12 pc
 to 0.015 pc.</p>
 <figure class="align-center" id="fig-wind-convergence">
 <a class="reference internal image-reference" href="../_images/wind_convergence.png"><img alt="../_images/wind_convergence.png" src="../_images/wind_convergence.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 4 </span><span class="caption-text">Wind bubble test at four different resolutions for the fiducial parameter set.</span><a class="headerlink" href="#fig-wind-convergence" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 6 </span><span class="caption-text">Wind bubble test at four different resolutions for the fiducial parameter set.</span><a class="headerlink" href="#fig-wind-convergence" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -352,8 +385,8 @@ to 0.015 pc.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="Torch.html" class="btn btn-neutral float-left" title="Torch" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="VorAMR.html" class="btn btn-neutral float-right" title="VorAMR User Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="Stellar_Dynamics.html" class="btn btn-neutral float-left" title="Stellar dynamics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Radiation.html" class="btn btn-neutral float-right" title="Radiation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
