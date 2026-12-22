@@ -1,7 +1,7 @@
 name: Build docs
 
 # Builds the Sphinx ("Read the Docs"-style) HTML from the private
-# torch-sf/torch repo (branch docs/website, dir docs/rtd) and publishes
+# torch-sf/torch repo (branch main, dir docs/rtd) and publishes
 # it into the /docs/ folder of this Pages site so it is served at /docs/.
 #
 # Requirements:
@@ -11,7 +11,7 @@ name: Build docs
 
 on:
   workflow_dispatch:        # run manually from the Actions tab
-  repository_dispatch:      # triggered by a push to docs/website in torch-sf/torch
+  repository_dispatch:      # triggered by a push to main in torch-sf/torch
     types: [docs-updated]
   schedule:
     - cron: "0 6 * * 1"     # also rebuild weekly (Mondays 06:00 UTC) as a safety net
@@ -80,6 +80,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No documentation changes to publish."
           else
-            git commit -m "Rebuild docs from torch@docs/website"
+            git commit -m "Rebuild docs from torch@main"
             git push
           fi
