@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: torch-sf/torch
-          ref: docs/website
+          ref: main
           token: ${{ secrets.DOCS_PAT }}
           path: _docs_src
           sparse-checkout: docs/rtd
